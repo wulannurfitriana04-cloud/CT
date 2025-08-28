@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Profil Lulusan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .pulse-correct { animation: pulseCorrect 0.6s ease-in-out; }
+        @keyframes pulseCorrect { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .shake-wrong { animation: shakeWrong 0.5s ease-in-out; }
+        @keyframes shakeWrong { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🎓 Kuis Profil Lulusan</h1>
+            <p class="text-gray-600 text-lg">Uji pemahaman Anda tentang profil lulusan pendidikan</p>
+        </div>
+
+        <!-- Name Input (Initially shown) -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 fade-in" id="name-container">
+            <div class="text-center">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">Masukkan Nama Anda</h2>
+                <div class="max-w-md mx-auto">
+                    <input type="text" id="student-name" placeholder="Nama lengkap..." 
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-center text-lg font-medium">
+                    <button onclick="startQuiz()" id="start-btn" 
+                            class="w-full mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                            disabled>
+                        Mulai Kuis 🚀
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-8 fade-in hidden" id="progress-container">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-gray-700">Progress</span>
+                <span class="text-sm font-medium text-gray-700" id="progress-text">0/5</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-3 rounded-full transition-all duration-500 ease-out" id="progress-bar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 fade-in hidden" id="quiz-container">
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4" id="question-text"></h2>
+                <div class="space-y-3" id="options-container"></div>
+            </div>
+            
+            <div class="flex justify-between items-center">
+                <button class="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="prev-btn" onclick="previousQuestion()" disabled>
+                    ← Sebelumnya
+                </button>
+                <button class="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="next-btn" onclick="nextQuestion()" disabled>
+                    Selanjutnya →
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container (Hidden initially) -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 hidden" id="results-container">
+            <div class="text-center">
+                <div class="text-6xl mb-4" id="result-emoji">🎉</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Kuis Selesai!</h2>
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 mb-6">
+                    <div class="text-xl font-semibold text-gray-800 mb-2" id="student-name-result"></div>
+                    <div class="text-3xl font-bold text-blue-600" id="final-score"></div>
+                </div>
+                <button class="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors" onclick="restartQuiz()">
+                    🔄 Ulangi Kuis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Siswa tidak hanya tahu hak dan kewajiban, tetapi juga memiliki kesadaran sosial, empati, dan kemampuan untuk terlibat dalam isu-isu kemasyarakatan. Deskripsi tersebut merupakan pemahaman dari profil lulusan....",
+                options: ["Penalaran kritis", "Kreativitas", "Kolaborasi", "Kemandirian", "Kewargaan"],
+                correct: 4
+            },
+            {
+                question: "Fokus utama profil ini adalah meningkatkan kemampuan berpikir logis, analitis, dan reflektif siswa. Lulusan mampu menganalisis informasi, mengevaluasi argumen, mengidentifikasi bias, dan membentuk penilaian yang beralasan untuk menemukan solusi yang tepat. Profil yang dimaksud adalah....",
+                options: ["Penalaran kritis", "Kreativitas", "Kolaborasi", "Kemandirian", "Kewargaan"],
+                correct: 0
+            },
+            {
+                question: "Siswa didorong untuk berpikir \"di luar kotak\", berani bereksperimen, dan mengekspresikan diri melalui berbagai cara. Deskripsi tersebut merupakan pemahaman dari profil lulusan....",
+                options: ["Penalaran kritis", "Kreativitas", "Kolaborasi", "Kemandirian", "Kewargaan"],
+                correct: 1
+            },
+            {
+                question: "Kemampuan untuk bekerja sama secara efektif dengan orang lain, berbagi peran, dan tanggung jawab bersama untuk mencapai tujuan kolektif. Lulusan dilatih untuk bekerja dalam tim dan menghargai keberagaman perspektif.",
+                options: ["Penalaran kritis", "Kreativitas", "Kolaborasi", "Kemandirian", "Kewargaan"],
+                correct: 2
+            },
+            {
+                question: "Lulusan harus mampu mempertanggungjawabkan hasil dan proses belajarnya sendiri. Mereka memiliki inisiatif, mampu belajar secara mandiri, dan menyelesaikan tugas tanpa ketergantungan yang berlebihan pada pihak lain. Profil lulusan pada deskripsi tersebut adalah....",
+                options: ["Penalaran kritis", "Kreativitas", "Kolaborasi", "Kemandirian", "Kewargaan"],
+                correct: 3
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let shuffledQuestions = [];
+        let shuffledOptions = [];
+        let studentName = '';
+
+        // Enable start button when name is entered
+        document.getElementById('student-name').addEventListener('input', function() {
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = this.value.trim() === '';
+        });
+
+        // Allow Enter key to start quiz
+        document.getElementById('student-name').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                startQuiz();
+            }
+        });
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value.trim();
+            if (studentName === '') return;
+            
+            document.getElementById('name-container').classList.add('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            
+            initializeQuiz();
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function initializeQuiz() {
+            // Shuffle questions
+            const questionIndices = Array.from({length: questions.length}, (_, i) => i);
+            const shuffledIndices = shuffleArray(questionIndices);
+            shuffledQuestions = shuffledIndices.map(i => questions[i]);
+            
+            // Shuffle options for each question and track correct answer
+            shuffledOptions = shuffledQuestions.map(question => {
+                const optionsWithIndex = question.options.map((option, index) => ({
+                    text: option,
+                    originalIndex: index
+                }));
+                const shuffledOpts = shuffleArray(optionsWithIndex);
+                const newCorrectIndex = shuffledOpts.findIndex(opt => opt.originalIndex === question.correct);
+                
+                return {
+                    options: shuffledOpts.map(opt => opt.text),
+                    correctIndex: newCorrectIndex
+                };
+            });
+
+            userAnswers = new Array(questions.length).fill(null);
+            currentQuestionIndex = 0;
+            displayQuestion();
+            updateProgress();
+        }
+
+        function displayQuestion() {
+            const question = shuffledQuestions[currentQuestionIndex];
+            const optionData = shuffledOptions[currentQuestionIndex];
+            
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            optionData.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-item cursor-pointer p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all duration-200';
+                optionDiv.innerHTML = `
+                    <label class="flex items-center cursor-pointer">
+                        <input type="radio" name="answer" value="${index}" class="mr-3 w-4 h-4 text-blue-600">
+                        <span class="text-gray-700 font-medium">${option}</span>
+                    </label>
+                `;
+                
+                optionDiv.addEventListener('click', () => selectOption(index, optionDiv));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Restore previous answer if exists
+            if (userAnswers[currentQuestionIndex] !== null) {
+                selectOption(userAnswers[currentQuestionIndex], optionsContainer.children[userAnswers[currentQuestionIndex]]);
+            }
+
+            updateNavigationButtons();
+        }
+
+        function selectOption(index, optionElement) {
+            // Clear previous selections
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.classList.remove('border-blue-500', 'bg-blue-100');
+                item.querySelector('input').checked = false;
+            });
+            
+            // Select current option
+            optionElement.classList.add('border-blue-500', 'bg-blue-100');
+            optionElement.querySelector('input').checked = true;
+            
+            userAnswers[currentQuestionIndex] = index;
+            updateNavigationButtons();
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Selesai ✓';
+                nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+            } else {
+                nextBtn.textContent = 'Selanjutnya →';
+                nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+        }
+
+        function showResults() {
+            let correctAnswers = 0;
+
+            shuffledQuestions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const correctAnswer = shuffledOptions[index].correctIndex;
+                const isCorrect = userAnswer === correctAnswer;
+                
+                if (isCorrect) correctAnswers++;
+            });
+
+            const percentage = Math.round((correctAnswers / questions.length) * 100);
+            
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            
+            // Set emoji based on score
+            const resultEmoji = document.getElementById('result-emoji');
+            if (percentage >= 80) {
+                resultEmoji.textContent = '🎉';
+            } else if (percentage >= 60) {
+                resultEmoji.textContent = '👍';
+            } else {
+                resultEmoji.textContent = '📚';
+            }
+            
+            document.getElementById('student-name-result').textContent = `Nama: ${studentName}`;
+            document.getElementById('final-score').textContent = `Nilai: ${correctAnswers}/${questions.length} (${percentage})`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('results-container').classList.add('hidden');
+            document.getElementById('name-container').classList.remove('hidden');
+            document.getElementById('student-name').value = '';
+            document.getElementById('start-btn').disabled = true;
+            studentName = '';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97610e29f7323d7b',t:'MTc1NjM1NTIzOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
